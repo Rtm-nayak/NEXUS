@@ -1,0 +1,93 @@
+/*
+ * NEXUS - Goals Styles
+ */
+
+.goals-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .goals-container { grid-template-columns: 1fr; }
+}
+
+.goals-header {
+  margin-bottom: 2rem;
+}
+
+.goal-card {
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.goal-author {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.goal-author-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+}
+
+.goal-author-name {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.goal-author-role {
+  font-size: 0.8rem;
+  color: var(--grey);
+}
+
+.goal-title {
+  font-size: 1.25rem;
+  font-family: var(--font-head);
+  color: var(--white);
+  margin-bottom: 0.5rem;
+}
+
+.goal-desc {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+
+.goal-needs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.need-tag {
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: var(--gold);
+  padding: 0.3rem 0.6rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* Sidebar form */
+.declare-panel {
+  padding: 2rem;
+  position: sticky;
+  top: 6rem;
+}

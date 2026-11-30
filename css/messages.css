@@ -1,0 +1,164 @@
+/*
+ * NEXUS - Messages Styles
+ */
+
+.messages-page {
+  height: calc(100vh - 70px);
+  display: flex;
+  padding: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  gap: 1.5rem;
+}
+
+/* ── Inbox Panel ── */
+.inbox-panel {
+  width: 350px;
+  background: rgba(255,255,255,0.02);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inbox-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.inbox-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.conv-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.conv-item:hover, .conv-item.active {
+  background: rgba(255,255,255,0.05);
+}
+
+.conv-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.conv-info { flex: 1; overflow: hidden; }
+.conv-name { font-weight: 700; margin-bottom: 0.2rem; }
+.conv-last { font-size: 0.85rem; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-unread { background: var(--blue); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 10px; }
+
+/* ── Chat Panel ── */
+.chat-panel {
+  flex: 1;
+  background: rgba(255,255,255,0.01);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.chat-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--grey);
+  font-size: 1.1rem;
+}
+
+.chat-header {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(0,0,0,0.2);
+}
+
+.chat-live-status {
+  font-size: 0.75rem;
+  color: var(--green);
+}
+
+.chat-typing {
+  min-height: 1.4rem;
+  padding: 0 1.5rem;
+  color: var(--grey);
+  font-size: 0.8rem;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.msg-bubble {
+  max-width: 70%;
+  padding: 0.8rem 1.2rem;
+  border-radius: 18px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.msg-meta {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.68rem;
+  opacity: 0.75;
+  text-align: right;
+}
+
+.msg-in {
+  background: rgba(255,255,255,0.1);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.msg-out {
+  background: var(--blue);
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-input-area {
+  padding: 1.5rem;
+  background: rgba(0,0,0,0.3);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+@media (max-width: 900px) {
+  .messages-page { flex-direction: column; }
+  .inbox-panel { width: 100%; height: 300px; }
+  .chat-panel { height: 500px; }
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NEXUS - Dashboard</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <style>
+    .dashboard-header {
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .welcome-title {
+      font-size: 2.5rem;
+      font-family: var(--font-head);
+      margin-bottom: 1rem;
+    }
+    .welcome-title span { color: var(--gold); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .feature-card {
+      padding: 2.5rem 2rem;
+      text-align: center;
+      transition: transform 0.3s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+    .feature-card:hover {
+      transform: translateY(-5px);
+    }
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    .feature-title {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+    .feature-desc {
+      color: var(--grey);
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .requests-panel {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      padding: 1.25rem 1.5rem;
+    }
+    .request-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .request-row:last-child { border-bottom: none; }
+    .stats-grid {
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    .stat-card {
+      padding: 1.25rem 1.5rem;
+      text-align: left;
+    }
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .stat-label { color: var(--grey); font-size: 0.85rem; }
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: 1fr; padding: 0 1rem; }
+      .dashboard-header { padding: 2.5rem 1rem; }
+      .features-grid { padding: 1rem; grid-template-columns: 1fr; }
+      .requests-panel { margin: 0 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar glass-panel">
+  <div class="nav-logo"><div class="nav-dot"></div>NEX<span>US</span></div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html" class="nav-active">Dashboard</a></li>
+    <li><a href="feed.html">Network</a></li>
+    <li><a href="goals.html">Goals</a></li>
+    <li><a href="messages.html"><span class="nav-msg-wrap">Messages<span class="nav-badge" id="msgBadge" style="display:none;">0</span></span></a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <div class="nav-user" id="navUserDropdown">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <span id="navUserName">User</span>
+      <span style="font-size: 0.7rem; margin-left: 0.2rem;">▼</span>
+      <div class="nav-dropdown">
+        <a href="profile.html">👤 My Profile</a>
+        <div class="dropdown-divider"></div>
+        <button onclick="handleLogout()">🚪 Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="dashboard-header">
+  <h1 class="welcome-title">Welcome back, <span id="welcomeName">User</span></h1>
+  <p class="text-grey">Your hub for elite networking and collaboration.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card glass-panel">
+    <div class="stat-value" id="connectionCount">0</div>
+    <div class="stat-label">Connections</div>
+  </div>
+  <div class="stat-card glass-panel">
+    <div class="stat-value" id="goalCount">0</div>
+    <div class="stat-label">Community Goals</div>
+  </div>
+  <div class="stat-card glass-panel">
+    <div class="stat-value" id="unreadCount">0</div>
+    <div class="stat-label">Unread Messages</div>
+  </div>
+</div>
+
+<div class="requests-panel glass-panel" id="requestsPanel" style="display:none;">
+  <h3 style="margin-bottom:0.5rem;">Connection Requests</h3>
+  <div id="requestsList"></div>
+</div>
+
+<div class="features-grid">
+  <a href="feed.html" class="feature-card glass-panel">
+    <div class="feature-icon">🌐</div>
+    <h3 class="feature-title">Explore Network</h3>
+    <p class="feature-desc">Discover and connect with top-tier professionals aligned with your skills.</p>
+  </a>
+
+  <a href="goals.html" class="feature-card glass-panel">
+    <div class="feature-icon">🎯</div>
+    <h3 class="feature-title">Community Goals</h3>
+    <p class="feature-desc">Declare what you're building and find people to help you achieve it.</p>
+  </a>
+
+  <a href="profile.html" class="feature-card glass-panel">
+    <div class="feature-icon">✨</div>
+    <h3 class="feature-title">Your Profile</h3>
+    <p class="feature-desc">Update your credentials to boost your Trust Score and visibility.</p>
+  </a>
+</div>
+
+<script src="../js/storage.js"></script>
+<script src="../js/blobs.js?v=3"></script>
+<script src="../js/nav.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    initNav();
+    const user = Storage.getCurrentUser();
+    if(user) document.getElementById('welcomeName').textContent = user.name.split(' ')[0];
+    renderConnectionRequests();
+    renderDashboardStats();
+  });
+
+  function renderDashboardStats() {
+    const user = Storage.getCurrentUser();
+    const outgoing = JSON.parse(localStorage.getItem('nexus_connections_outgoing_' + user.id)) || [];
+    const connections = outgoing.filter(item => item.status === 'accepted').length;
+    document.getElementById('connectionCount').textContent = connections;
+    document.getElementById('goalCount').textContent = Storage.getGoals().length;
+    const conversations = Storage.getConversations(user.id);
+    document.getElementById('unreadCount').textContent =
+      conversations.reduce((sum, conversation) => sum + (conversation.unreadCount || 0), 0);
+  }
+
+  function renderConnectionRequests() {
+    const user = Storage.getCurrentUser();
+    const requests = Storage.getIncomingConnections(user.id).filter(request => request.status !== 'accepted');
+    const panel = document.getElementById('requestsPanel');
+    const list = document.getElementById('requestsList');
+    if (!requests.length) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+    list.innerHTML = requests.map(request => `
+      <div class="request-row">
+        <span><strong>${request.name}</strong> wants to connect</span>
+        <button class="btn btn-gold" onclick="acceptDashboardRequest('${request.id}')">Accept</button>
+      </div>
+    `).join('');
+  }
+
+  function acceptDashboardRequest(requesterId) {
+    Storage.acceptConnection(Storage.getCurrentUser().id, requesterId);
+    renderConnectionRequests();
+  }
+</script>
+</body>
+</html>

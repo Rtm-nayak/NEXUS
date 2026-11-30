@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NEXUS - Login</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-container glass-panel">
+    <div class="auth-brand">
+      <div class="auth-logo"><div class="nav-dot"></div>NEX<span class="text-gold">US</span></div>
+      <p class="auth-tagline">
+        Where visionaries, creators, and builders converge.<br><br>
+        Find your perfectly aligned co-founder, partner, or mentor based on shared goals and verified trust.
+      </p>
+    </div>
+
+    <div class="auth-form-panel">
+      <h2 class="auth-title">Welcome Back</h2>
+      <p class="auth-subtitle">Sign in to continue connecting.</p>
+
+      <div class="alert alert-error" id="loginAlert" style="display:none;">Invalid credentials.</div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="email" class="glass-input" placeholder="name@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="password" class="glass-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">Sign In</button>
+      </form>
+
+      <div class="auth-links">
+        Don't have an account? <a href="register.html">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/blobs.js?v=3"></script>
+  <script>
+    function handleLogin(e) {
+      e.preventDefault();
+      const eMail = document.getElementById('email').value.trim();
+      const p = document.getElementById('password').value;
+
+      if(Storage.loginUser(eMail, p)) {
+        window.location.href = 'pages/dashboard.html';
+      } else {
+        document.getElementById('loginAlert').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

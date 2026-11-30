@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NEXUS - Community Goals</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/goals.css">
+</head>
+<body>
+
+<nav class="navbar glass-panel">
+  <div class="nav-logo"><div class="nav-dot"></div>NEX<span>US</span></div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="feed.html">Network</a></li>
+    <li><a href="goals.html" class="nav-active">Goals</a></li>
+    <li><a href="messages.html"><span class="nav-msg-wrap">Messages<span class="nav-badge" id="msgBadge" style="display:none;">0</span></span></a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <div class="nav-user" id="navUserDropdown">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <span id="navUserName">User</span>
+      <span style="font-size: 0.7rem; margin-left: 0.2rem;">▼</span>
+      <div class="nav-dropdown">
+        <a href="profile.html">👤 My Profile</a>
+        <div class="dropdown-divider"></div>
+        <button onclick="handleLogout()">🚪 Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="goals-container">
+
+  <!-- Left: Community Goals Board -->
+  <div class="goals-board">
+    <div class="goals-header">
+      <h2>Community Goals</h2>
+      <p class="text-grey">See what others are building and find ways to collaborate.</p>
+    </div>
+
+    <div id="goalsList"></div>
+  </div>
+
+  <!-- Right: Declare Goal Form -->
+  <div>
+    <div class="declare-panel glass-panel">
+      <h3 style="margin-bottom:1.5rem;">Declare Your Goal</h3>
+      <div style="margin-bottom:1.5rem;">
+        <label style="display:block;margin-bottom:0.5rem;font-size:0.85rem;color:var(--grey);">What are you building?</label>
+        <input type="text" id="goalTitle" class="glass-input" placeholder="E.g., A new fitness app">
+      </div>
+      <div style="margin-bottom:1.5rem;">
+        <label style="display:block;margin-bottom:0.5rem;font-size:0.85rem;color:var(--grey);">Description</label>
+        <textarea id="goalDescription" class="glass-input" rows="3" placeholder="Explain your vision..."></textarea>
+      </div>
+      <div style="margin-bottom:1.5rem;">
+        <label style="display:block;margin-bottom:0.5rem;font-size:0.85rem;color:var(--grey);">Who do you need?</label>
+        <input type="text" id="goalNeeds" class="glass-input" placeholder="Developer, UI Designer">
+      </div>
+      <button class="btn btn-gold btn-block" onclick="submitGoal()">Post Goal</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="../js/storage.js"></script>
+<script src="../js/blobs.js?v=3"></script>
+<script src="../js/nav.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    initNav();
+    renderGoals();
+  });
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+
+  function renderGoals() {
+    const user = Storage.getCurrentUser();
+    const goalsList = document.getElementById('goalsList');
+    const goals = Storage.getGoals();
+    goalsList.innerHTML = goals.map(goal => {
+      const offers = Storage.getGoalOffers(goal.id);
+      const offered = offers.includes(user.id);
+      const needs = (goal.needs || []).map(need => '<span class="need-tag">Needs: ' + escapeHtml(need) + '</span>').join('');
+      let button;
+      if (goal.authorId === user.id) {
+        button = '<button class="btn btn-outline" disabled>Your Goal</button>';
+      } else if (offered) {
+        button = '<button class="btn btn-outline" disabled>Offer Sent</button>';
+      } else {
+        button = '<button class="btn btn-primary" onclick="offerToHelp(\'' + goal.id + '\')">Offer to Help</button>';
+      }
+      return `
+        <div class="goal-card glass-panel">
+          <div class="goal-author">
+            <div class="goal-author-avatar ${goal.color || 'av-blue'}">${Storage.getInitials(goal.authorName)}</div>
+            <div>
+              <div class="goal-author-name">${escapeHtml(goal.authorName)}</div>
+              <div class="goal-author-role">${escapeHtml(goal.role || 'Member')}</div>
+            </div>
+          </div>
+          <h3 class="goal-title">${escapeHtml(goal.title)}</h3>
+          <p class="goal-desc">${escapeHtml(goal.description)}</p>
+          <div class="goal-needs">${needs}</div>
+          ${button}
+        </div>`;
+    }).join('');
+  }
+
+  function submitGoal() {
+    const title = document.getElementById('goalTitle').value.trim();
+    const description = document.getElementById('goalDescription').value.trim();
+    const needs = document.getElementById('goalNeeds').value.split(',').map(value => value.trim()).filter(Boolean);
+    if (!title || !description) {
+      if (typeof showToast === 'function') showToast('Add a title and description.', 'error');
+      return;
+    }
+    const user = Storage.getCurrentUser();
+    Storage.addGoal({
+      id: 'g' + Date.now(),
+      authorId: user.id,
+      authorName: user.name,
+      role: user.role,
+      title,
+      description,
+      needs,
+      color: 'av-blue'
+    });
+    document.getElementById('goalTitle').value = '';
+    document.getElementById('goalDescription').value = '';
+    document.getElementById('goalNeeds').value = '';
+    renderGoals();
+    if (typeof showToast === 'function') showToast('Your goal has been posted.');
+  }
+
+  function offerToHelp(goalId) {
+    const user = Storage.getCurrentUser();
+    Storage.offerForGoal(goalId, user.id);
+    renderGoals();
+  }
+</script>
+</body>
+</html>

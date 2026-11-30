@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NEXUS - Profile</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/profile.css">
+</head>
+<body>
+
+<nav class="navbar glass-panel">
+  <div class="nav-logo"><div class="nav-dot"></div>NEX<span>US</span></div>
+  <ul class="nav-links">
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="feed.html">Network</a></li>
+    <li><a href="goals.html">Goals</a></li>
+    <li><a href="messages.html"><span class="nav-msg-wrap">Messages<span class="nav-badge" id="msgBadge" style="display:none;">0</span></span></a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <div class="nav-user" id="navUserDropdown">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <span id="navUserName">User</span>
+      <span style="font-size: 0.7rem; margin-left: 0.2rem;">▼</span>
+      <div class="nav-dropdown">
+        <a href="profile.html">👤 My Profile</a>
+        <div class="dropdown-divider"></div>
+        <button onclick="handleLogout()">🚪 Sign Out</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="profile-container">
+  <!-- Left profile card -->
+  <div class="profile-card glass-panel">
+    <div class="profile-card-banner"></div>
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar av-blue" id="mainAvatar">?</div>
+    </div>
+    <h2 class="profile-name" id="mainName">User Name</h2>
+    <p class="profile-role" id="mainRole">Developer</p>
+
+    <div class="trust-panel">
+      <div class="trust-panel-title">Trust Score <span style="font-size:0.6rem;background:rgba(255,255,255,0.1);padding:1px 4px;border-radius:4px;margin-left:5px;">BETA</span></div>
+      <div class="trust-panel-score" id="mainTrust">0</div>
+      <div style="width:100%;height:4px;background:rgba(255,255,255,0.1);margin-top:10px;border-radius:2px;">
+        <div id="trustProgress" style="width:78%;height:100%;background:var(--gold);border-radius:2px;"></div>
+      </div>
+      <p style="font-size:0.75rem;color:var(--grey);margin-top:10px;">Complete your profile to increase your score</p>
+    </div>
+  </div>
+
+  <!-- Right editable sections -->
+  <div class="profile-content">
+    <div class="content-section glass-panel">
+      <h3 class="section-title">Personal Information</h3>
+      <div class="form-grid">
+        <div>
+          <label class="form-label">Full Name</label>
+          <input type="text" class="glass-input" id="editName">
+        </div>
+        <div>
+          <label class="form-label">Current Role</label>
+          <input type="text" class="glass-input" id="editRole">
+        </div>
+        <div class="form-group-full">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="glass-input" id="editEmail">
+        </div>
+        <div>
+          <label class="form-label">Location</label>
+          <input type="text" class="glass-input" id="editLocation" placeholder="City, Country">
+        </div>
+        <div>
+          <label class="form-label">Availability</label>
+          <select class="glass-input" id="editAvailability" style="background:rgba(0,0,0,0.5);">
+            <option value="Open to opportunities">Open to opportunities</option>
+            <option value="Available for projects">Available for projects</option>
+            <option value="Not available">Not available</option>
+          </select>
+        </div>
+        <div class="form-group-full">
+          <label class="form-label">Portfolio or LinkedIn URL</label>
+          <input type="url" class="glass-input" id="editPortfolio" placeholder="https://">
+        </div>
+        <div class="form-group-full">
+          <label class="form-label">About Yourself</label>
+          <textarea class="glass-input" id="editBio" rows="4" placeholder="Tell the community about yourself..."></textarea>
+        </div>
+        <div class="form-group-full">
+          <label class="form-label">Tags for which things you are good at</label>
+          <input type="text" class="glass-input" id="editTags" placeholder="e.g. React, UX Design, Marketing">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+      <div id="profileAlert" class="alert alert-success" style="margin-top: 1rem; display: none;">Profile saved successfully! You are now visible on the Network Feed.</div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/storage.js"></script>
+<script src="../js/blobs.js?v=3"></script>
+<script src="../js/nav.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    initNav();
+    const user = Storage.getCurrentUser();
+    if(user) {
+      document.getElementById('mainName').textContent = user.name;
+      document.getElementById('editName').value = user.name;
+      document.getElementById('mainRole').textContent = user.role;
+      document.getElementById('editRole').value = user.role;
+      document.getElementById('editEmail').value = user.email || 'name@example.com';
+      document.getElementById('editLocation').value = user.location || '';
+      document.getElementById('editAvailability').value = user.availability || 'Open to opportunities';
+      document.getElementById('editPortfolio').value = user.portfolio || '';
+      if (user.bio) document.getElementById('editBio').value = user.bio;
+      if (user.tags) document.getElementById('editTags').value = user.tags.join(', ');
+
+      document.getElementById('mainTrust').textContent = user.trustScore;
+      document.getElementById('trustProgress').style.width = Math.min(user.trustScore, 100) + '%';
+      document.getElementById('mainAvatar').textContent = Storage.getInitials(user.name);
+    }
+  });
+
+  function saveProfile() {
+    const user = Storage.getCurrentUser();
+    if (!user) return;
+
+    const newName = document.getElementById('editName').value.trim();
+    const newRole = document.getElementById('editRole').value.trim();
+    const newEmail = document.getElementById('editEmail').value.trim();
+    const newLocation = document.getElementById('editLocation').value.trim();
+    const newAvailability = document.getElementById('editAvailability').value;
+    const newPortfolio = document.getElementById('editPortfolio').value.trim();
+    const newBio = document.getElementById('editBio').value.trim();
+    const tagsRaw = document.getElementById('editTags').value;
+    const newTags = tagsRaw.split(',').map(t => t.trim()).filter(t => t.length > 0);
+    if (!newName || !newRole || !newEmail) {
+      if (typeof showToast === 'function') showToast('Name, role, and email are required.', 'error');
+      return;
+    }
+
+    const updatedUser = Storage.updateProfile(user.id, {
+      name: newName,
+      role: newRole,
+      email: newEmail,
+      location: newLocation,
+      availability: newAvailability,
+      portfolio: newPortfolio,
+      bio: newBio,
+      tags: newTags
+    });
+
+    document.getElementById('mainName').textContent = updatedUser.name;
+    document.getElementById('mainRole').textContent = updatedUser.role;
+    document.getElementById('navUserName').textContent = updatedUser.name.split(' ')[0];
+    document.getElementById('navAvatar').textContent = Storage.getInitials(updatedUser.name);
+
+    const alertBox = document.getElementById('profileAlert');
+    alertBox.style.display = 'block';
+    if (typeof showToast === 'function') showToast('Profile saved successfully.');
+    setTimeout(() => { alertBox.style.display = 'none'; }, 3000);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NEXUS - Join the Community</title>
+  <link rel="stylesheet" href="css/global.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-container glass-panel">
+    <div class="auth-brand">
+      <div class="auth-logo"><div class="nav-dot"></div>NEX<span class="text-gold">US</span></div>
+      <p class="auth-tagline">
+        Build your future.<br><br>
+        Join an exclusive network of high-trust individuals aiming to change the world.
+      </p>
+    </div>
+
+    <div class="auth-form-panel" style="padding-top:2rem; padding-bottom:2rem;">
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-subtitle">Start your journey today.</p>
+
+      <div class="alert alert-error" id="registerAlert" style="display:none;">An account with this email already exists.</div>
+
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="regName" class="glass-input" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="regEmail" class="glass-input" placeholder="name@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Primary Role</label>
+          <select id="regRole" class="glass-input" required style="background:rgba(0,0,0,0.5);">
+            <option value="" disabled selected>Select your expertise...</option>
+            <option value="Developer">Developer</option>
+            <option value="Designer">Designer</option>
+            <option value="Founder">Founder/Entrepreneur</option>
+            <option value="Marketer">Marketer</option>
+            <option value="Investor">Investor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="regPassword" class="glass-input" placeholder="••••••••" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" id="regPasswordConfirm" class="glass-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">Sign Up</button>
+      </form>
+
+      <div class="auth-links">
+        Already have an account? <a href="index.html">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/blobs.js?v=3"></script>
+  <script>
+    function handleRegister(e) {
+      e.preventDefault();
+      const n = document.getElementById('regName').value.trim();
+      const eMail = document.getElementById('regEmail').value.trim();
+      const r = document.getElementById('regRole').value;
+      const p = document.getElementById('regPassword').value;
+      const confirm = document.getElementById('regPasswordConfirm').value;
+
+      if (p.length < 6) {
+        document.getElementById('registerAlert').textContent = 'Password must be at least 6 characters.';
+        document.getElementById('registerAlert').style.display = 'block';
+        return;
+      }
+      if (p !== confirm) {
+        document.getElementById('registerAlert').textContent = 'Passwords do not match.';
+        document.getElementById('registerAlert').style.display = 'block';
+        return;
+      }
+
+      if (Storage.registerUser(n, eMail, r, p)) {
+        window.location.href = 'pages/dashboard.html';
+      } else {
+        document.getElementById('registerAlert').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
